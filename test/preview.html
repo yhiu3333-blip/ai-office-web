@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>preview</title>
+<link rel="stylesheet" href="../styles.css" />
+<script>
+  window.PICKLE_CONFIG = { GOOGLE_CLIENT_ID: "test", RELAY_BASE_URL: "http://mock.local" };
+  sessionStorage.setItem("ai_office_session", "test-session");
+  sessionStorage.setItem("ai_office_email", "soyeong@example.com");
+
+  var now = new Date();
+  function iso(minAgo) { return new Date(now.getTime() - minAgo * 60000).toISOString(); }
+
+  var items = [
+    { id: "a1", message: "겨울 간식 카드뉴스로 뭐가 좋을까?", source: "web", status: "done",
+      reply: "붕어빵·호떡처럼 손에 들고 먹는 간식이 겨울 감성에 잘 맞아요. 3장으로 나눠 보는 걸 추천해요.",
+      created_at: iso(40), replied_at: iso(38), acked: true, meeting_id: null, topic: null,
+      turn_index: 1, max_turns: 1, turns_left: 0 },
+    { id: "m1", message: "[자동 회의 1/4] 주제: 이번 주 릴스 소재\n\n이번 주 릴스 소재를 정해 주세요.\n\n기획·아이디어 관점에서 답해 주세요.",
+      source: "agent-room", status: "done",
+      reply: "겨울 아침 루틴 3장면으로 가면 좋겠어요. 기상→난방→따뜻한 음료 순서로 15초 안에 끊어 보여 주는 구성입니다.",
+      created_at: iso(30), replied_at: iso(29), acked: true, meeting_id: "mm1", topic: "이번 주 릴스 소재",
+      turn_index: 1, max_turns: 4, turns_left: 3 },
+    { id: "m2", message: "[자동 회의 2/4] 주제: 이번 주 릴스 소재\n\n[메타 뮤즈 직전 답변]\n\"겨울 아침 루틴 3장면…\"\n\n실행·기능 관점에서 이어서 답해 주세요.",
+      source: "pickle", status: "done",
+      reply: "촬영은 폰 세로 고정, 첫 컷은 검게 뜨지 않게 밝은 화면부터. 자막은 3초마다 한 줄, 마지막에 저장 유도 한 줄 넣으면 됩니다.",
+      created_at: iso(26), replied_at: iso(25), acked: true, meeting_id: "mm1", topic: "이번 주 릴스 소재",
+      turn_index: 2, max_turns: 4, turns_left: 2 },
+    { id: "m3", message: "[자동 회의 3/4] 주제: 이번 주 릴스 소재\n\n[피클 AI 직전 답변]\n\"촬영은 폰 세로 고정…\"\n\n보완·카피 관점에서 이어서 답해 주세요.",
+      source: "agent-room", status: "pending", reply: "",
+      created_at: iso(2), replied_at: null, acked: false, meeting_id: "mm1", topic: "이번 주 릴스 소재",
+      turn_index: 3, max_turns: 4, turns_left: 1 },
+    { id: "b1", message: "내일 블로그 글 제목 후보 3개만 뽑아 줘", source: "pickle", status: "pending", reply: "",
+      created_at: iso(1), replied_at: null, acked: false, meeting_id: null, topic: null,
+      turn_index: 1, max_turns: 1, turns_left: 0 }
+  ];
+
+  window.fetch = function (url, opts) {
+    var body = {};
+    if (url.indexOf("/api/agent-chat/feed") >= 0) body = { items: items, count: items.length };
+    else if (url.indexOf("/api/muse-chat/ack") >= 0) body = { ok: true };
+    else if (url.indexOf("/api/muse-chat/send") >= 0) body = { ok: true };
+    return Promise.resolve({ ok: true, status: 200, json: function () { return Promise.resolve(body); }, text: function () { return Promise.resolve(""); } });
+  };
+</script>
+</head>
+<body>
+<main id="loginScreen" class="screen hidden"><div class="login-card"><h1>AI 비서실</h1></div></main>
+<div id="app" class="screen hidden">
+  <header class="topbar">
+    <div class="topbar-title"><span class="logo">🗂️</span><div><strong>AI 비서실</strong><span id="who" class="who"></span></div></div>
+    <button id="logoutBtn" class="ghost-btn" type="button">로그아웃</button>
+  </header>
+  <nav class="tabs" role="tablist">
+    <button id="tabBtnDirective" class="tab active" role="tab" type="button">비서실 지시</button>
+    <button id="tabBtnRoom" class="tab" role="tab" type="button">에이전트 채팅방</button>
+  </nav>
+  <section id="tabDirective" class="tab-panel active">
+    <div class="target-row">
+      <label for="targetSelect">지시 대상</label>
+      <select id="targetSelect"><option value="muse">🎼 메타 뮤즈</option><option value="pickle">🥒 피클 AI</option></select>
+      <span id="pollHint" class="poll-hint">25초마다 확인</span>
+    </div>
+    <div id="directiveList" class="list"><p class="empty">아직 지시가 없어요.</p></div>
+    <form id="directiveForm" class="composer">
+      <textarea id="directiveInput" rows="2" placeholder="한 번만 물어볼 내용을 적어 주세요"></textarea>
+      <button id="directiveSend" class="send-btn" type="submit">보내기</button>
+    </form>
+  </section>
+  <section id="tabRoom" class="tab-panel">
+    <div class="room-tools">
+      <span id="roomSync" class="poll-hint">28초마다 동기화</span>
+      <span class="spacer"></span>
+      <button id="tidyBtn" class="ghost-btn" type="button">정리</button>
+      <button id="undoBtn" class="ghost-btn hidden" type="button">되돌리기</button>
+      <button id="refreshBtn" class="ghost-btn" type="button">새로고침</button>
+    </div>
+    <div id="roomList" class="chat"><p class="empty">아직 대화가 없어요.</p></div>
+    <div class="mode-row">
+      <div class="mode-toggle" role="group">
+        <button id="modeSingle" class="mode-btn active" type="button">💬 1회 질문</button>
+        <button id="modeMeeting" class="mode-btn" type="button">🤝 자동 회의</button>
+      </div>
+      <div id="turnPills" class="pills hidden">
+        <button class="pill" data-turns="4" type="button">4턴</button>
+        <button class="pill" data-turns="6" type="button">6턴</button>
+        <button class="pill" data-turns="8" type="button">8턴</button>
+      </div>
+    </div>
+    <div id="meetingStrip" class="meeting-strip hidden">
+      <span>지시 입력</span><i>→</i><span>턴1 뮤즈 (기획·아이디어)</span><i>→</i><span>턴2 피클 (실행·점검)</span><i>→</i><span>보완·카피</span><i>→</i><span>종료</span>
+    </div>
+    <form id="roomForm" class="composer">
+      <textarea id="roomInput" rows="2" placeholder="메타 뮤즈에게 한 번 물어보기"></textarea>
+      <button id="roomSend" class="send-btn" type="submit">💬 질문 보내기</button>
+    </form>
+    <p id="roomError" class="error hidden"></p>
+  </section>
+</div>
+<div id="toast" class="toast hidden"></div>
+<script src="../app.js"></script>
+<script>
+  window.addEventListener("load", function () {
+    if (location.hash === "#room") setTimeout(function () { document.getElementById("tabBtnRoom").click(); }, 250);
+  });
+</script>
+</body>
+</html>
