@@ -68,8 +68,8 @@
 
   function speakerOf(item) {
     return item.source === "pickle"
-      ? { key: "pickle", name: "피클 AI", emoji: "🥒" }
-      : { key: "muse", name: "메타 뮤즈", emoji: "🎼" };
+      ? { key: "pickle", name: "피클 AI", initial: "피" }
+      : { key: "muse", name: "메타 뮤즈", initial: "뮤" };
   }
 
   function sortItems(items) {
@@ -248,7 +248,7 @@
       return (
         '<article class="directive-card">' +
         '<div class="directive-head">' +
-        '<span class="tag">' + sp.emoji + " " + sp.name + "</span>" +
+        '<span class="tag ' + sp.key + '">' + sp.name + "</span>" +
         "<span>" + timeLabel(it.created_at) + "</span>" +
         "<span>" + (it.status === "done" ? "완료" : "대기") + "</span>" +
         "</div>" +
@@ -294,7 +294,7 @@
       if (it.reply) {
         html.push(
           '<div class="row left ' + sp.key + '">' +
-            '<span class="avatar">' + sp.emoji + "</span>" +
+            '<span class="avatar ' + sp.key + '">' + sp.initial + "</span>" +
             '<div><p class="speaker">' + sp.name + "</p>" +
             '<div class="bubble">' + escapeHtml(it.reply) + "</div></div>" +
           "</div>"
@@ -302,7 +302,7 @@
       } else if (it.status === "pending") {
         html.push(
           '<div class="row left ' + sp.key + '">' +
-            '<span class="avatar">' + sp.emoji + "</span>" +
+            '<span class="avatar ' + sp.key + '">' + sp.initial + "</span>" +
             '<span class="typing">' + sp.name + " 답변 준비 중…</span>" +
           "</div>"
         );

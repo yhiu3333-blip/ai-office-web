@@ -148,7 +148,10 @@ body { min-height: 100dvh; }
   border-radius: 999px;
   padding: 2px 8px;
   font-size: 11.5px;
+  font-weight: 600;
 }
+.directive-head .tag.muse { background: var(--lav); color: var(--lav-ink); }
+.directive-head .tag.pickle { background: var(--mint); color: var(--mint-ink); }
 .directive-q { font-size: 14px; margin: 0 0 8px; white-space: pre-wrap; word-break: break-word; }
 .directive-a {
   border-left: 3px solid var(--mint);
@@ -187,9 +190,14 @@ body { min-height: 100dvh; }
   border-radius: 9px;
   display: grid;
   place-items: center;
-  font-size: 14px;
+  font-size: 11.5px;
+  font-weight: 700;
   background: #f1f1f4;
+  color: #55585f;
+  user-select: none;
 }
+.avatar.muse { background: var(--lav); color: var(--lav-ink); }
+.avatar.pickle { background: var(--mint); color: var(--mint-ink); }
 
 .bubble {
   max-width: min(78%, 300px);
