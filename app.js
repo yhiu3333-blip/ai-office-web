@@ -7,6 +7,7 @@
 
   var CFG = window.PICKLE_CONFIG || {};
   var BASE = (CFG.RELAY_BASE_URL || "").replace(/\/+$/, "");
+  var CONFIGURED = Boolean(BASE && CFG.GOOGLE_CLIENT_ID);
   var SESSION_KEY = "ai_office_session";
   var EMAIL_KEY = "ai_office_email";
   var MODE_KEY = "ai_office_mode";
@@ -200,7 +201,7 @@
 
   /* ───────────── 동기화 ───────────── */
   function sync(force) {
-    if (!state.session || state.busy) return Promise.resolve();
+    if (!state.session || state.busy || !CONFIGURED) return Promise.resolve();
     state.busy = true;
     return api("/api/agent-chat/feed?limit=100")
       .then(function (data) {
@@ -472,7 +473,7 @@
     setMode(state.mode);
     setTurns(state.turns);
 
-    if (state.session) {
+    if (CONFIGURED && state.session) {
       showApp();
       sync(true);
     } else {
@@ -481,13 +482,13 @@
     renderGoogleButton();
 
     setInterval(function () {
-      if (!state.session) return;
+      if (!state.session || !CONFIGURED) return;
       if (document.hidden) return;
       if (state.tab === "directive") sync(false);
     }, DIRECTIVE_POLL_MS);
 
     setInterval(function () {
-      if (!state.session) return;
+      if (!state.session || !CONFIGURED) return;
       if (document.hidden) return;
       if (state.tab === "room") sync(false);
     }, ROOM_POLL_MS);
