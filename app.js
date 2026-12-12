@@ -95,6 +95,13 @@
         logout("세션이 만료됐어요. 다시 로그인해 주세요.");
         throw new Error("unauthorized");
       }
+      if (res.status === 429) {
+        // 서버가 Retry-After(초)를 주면 그만큼 기다리라고 알려 준다.
+        var wait = res.headers.get("Retry-After") || "";
+        var e429 = new Error(wait ? "잠깐 요청이 몰렸어요. " + wait + "초 뒤에 다시 해 주세요." : "잠깐 요청이 몰렸어요. 조금 뒤에 다시 해 주세요.");
+        e429.status = 429;
+        throw e429;
+      }
       if (!res.ok) {
         return res.text().then(function (text) {
           throw new Error(res.status + " " + (text || ""));
@@ -102,6 +109,12 @@
       }
       return res.json();
     });
+  }
+
+  /** 429는 이미 읽기 쉬운 문장이니 접두어 없이 그대로 보여 준다. */
+  function showError(err, prefix) {
+    if (!err || err.message === "unauthorized") return;
+    toast(err.status === 429 ? err.message : prefix + err.message);
   }
 
   /* ───────────── 로그인 화면 ───────────── */
@@ -210,7 +223,7 @@
         if (state.tab === "directive") ackVisible();
       })
       .catch(function (err) {
-        if (err.message !== "unauthorized") toast("동기화 실패: " + err.message);
+        showError(err, "동기화 실패: ");
       })
       .then(function () {
         state.busy = false;
@@ -284,10 +297,14 @@
         );
       } else {
         var mine = parsed ? parsed.topic : it.message;
+        // 회의 1턴도 몇 번째 턴인지 작게 붙여 둔다(2턴부터는 위 배지가 알려 준다).
+        var turnChip = parsed
+          ? '<span class="turn-chip">회의 ' + parsed.turn + "/" + parsed.max + "</span>"
+          : "";
         html.push(
           '<div class="row right">' +
             '<span class="meta-time">' + timeLabel(it.created_at) + "</span>" +
-            '<div class="bubble">' + escapeHtml(mine) + "</div>" +
+            '<div class="bubble">' + turnChip + escapeHtml(mine) + "</div>" +
           "</div>"
         );
       }
@@ -301,10 +318,11 @@
           "</div>"
         );
       } else if (it.status === "pending") {
+        var waitLabel = parsed ? sp.name + " 다음 답변을 기다려요" : sp.name + " 답변 준비 중…";
         html.push(
           '<div class="row left ' + sp.key + '">' +
             '<span class="avatar ' + sp.key + '">' + sp.initial + "</span>" +
-            '<span class="typing">' + sp.name + " 답변 준비 중…</span>" +
+            '<span class="typing">' + waitLabel + "</span>" +
           "</div>"
         );
       }
@@ -341,7 +359,7 @@
         return sync(true);
       })
       .catch(function (err) {
-        if (err.message !== "unauthorized") toast("보내지 못했어요: " + err.message);
+        showError(err, "보내지 못했어요: ");
       })
       .then(function () { el.directiveSend.disabled = false; });
   }
@@ -368,7 +386,7 @@
         return sync(true);
       })
       .catch(function (err) {
-        if (err.message !== "unauthorized") toast("보내지 못했어요: " + err.message);
+        showError(err, "보내지 못했어요: ");
       })
       .then(function () { el.roomSend.disabled = false; });
   }

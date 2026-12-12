@@ -216,6 +216,19 @@ body { min-height: 100dvh; }
 .speaker { font-size: 11px; color: var(--sub); margin: 0 0 3px 2px; }
 .row.right .speaker { text-align: right; }
 
+/* 내 말풍선 안의 회의 n/N 표시 */
+.turn-chip {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #6b5600;
+  background: rgba(255, 255, 255, .55);
+  border-radius: 999px;
+  padding: 1px 7px;
+  margin-right: 6px;
+  vertical-align: 1px;
+}
+
 .meta-time { font-size: 10.5px; color: #a8acb3; align-self: flex-end; margin-bottom: 3px; }
 
 /* 2턴 이후 중계문: 가운데 한 줄 배지 */
